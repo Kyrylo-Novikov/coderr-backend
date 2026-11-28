@@ -37,7 +37,7 @@ class OffersListTests(BaseTestSetUp, APITestCase):
         self.assertNotIn('user', response.data)
         self.assertEqual(Offer.objects.count(), 1)
         self.assertEqual(OfferDetail.objects.count(), 3)
-        self.assertEqual(Offer.objects.get().user, self.user)
+        self.assertEqual(Offer.objects.get().user, self.business_user)
 
     def test_post_offer_unauthenticated(self):
         """
@@ -55,8 +55,8 @@ class OffersListTests(BaseTestSetUp, APITestCase):
         """
         Reject post requests from user with other types as business.
         """
-        self.user.type = 'customer'
-        self.user.save()
+        self.business_user.type = 'customer'
+        self.business_user.save()
         response = self.client.post(self.url, self.offer_data, format='json')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertIn('detail', response.data)
@@ -115,7 +115,7 @@ class OffersListTests(BaseTestSetUp, APITestCase):
         Tests retrieving the offer list with minimum price and delivery time.
         """
         offer = Offer.objects.create(
-            user=self.user,
+            user=self.business_user,
             title="Grafikdesign-Paket",
             description="Beschreibung",
         )
@@ -140,7 +140,7 @@ class OffersListTests(BaseTestSetUp, APITestCase):
         """
         Tests retrievieng offers as customer
         """
-        self.user.type = 'customer'
-        self.user.save()
+        self.business_user.type = 'customer'
+        self.business_user.save()
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)

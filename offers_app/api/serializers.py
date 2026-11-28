@@ -25,12 +25,6 @@ class OfferDetailUpdateSerializer(OfferDetailCreateSerializer):
     """
     class Meta(OfferDetailCreateSerializer.Meta):
         pass
-        # extra_kwargs = {'title': {'required': False},
-        #                 'revisions': {'required': False},
-        #                 'delivery_time_in_days': {'required': False},
-        #                 'price': {'required': False},
-        #                 'features': {'required': False},
-        #                 'offer_type': {'required': True}}
 
     def validate(self, attrs):
         if 'offer_type' not in attrs:

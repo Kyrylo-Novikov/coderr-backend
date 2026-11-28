@@ -10,10 +10,10 @@ class BaseTestSetUp(APITestCase):
     """Base set up for user and offer, with create method"""
 
     def setUp(self):
-        self.user_data = {
-            "username": "exampleUsername",
-            "email": "example@mail.de",
-            "password": "examplePassword",
+        business_user_data = {
+            "username": "businessExampleUsername",
+            "email": "businessExample@mail.de",
+            "password": "businessExamplePassword",
             "type": "business",
         }
         self.offer_data = {
@@ -31,8 +31,9 @@ class BaseTestSetUp(APITestCase):
                 for offer_type, price, days in [("basic", 100, 2), ("standard", 500, 5), ("premium", 900, 8)]
             ],
         }
-        self.user = CustomUser.objects.create_user(**self.user_data)
-        self.token = Token.objects.create(user=self.user)
+        self.business_user = CustomUser.objects.create_user(
+            **business_user_data)
+        self.token = Token.objects.create(user=self.business_user)
         self.client.credentials(
             HTTP_AUTHORIZATION='Token ' + self.token.key)
 
@@ -41,7 +42,7 @@ class BaseTestSetUp(APITestCase):
         Creates an offer with its 3 details in the database and returns the offer and the last detail.
         """
         offer = Offer.objects.create(
-            user=user or self.user, title=self.offer_data['title'], description=self.offer_data['description']
+            user=user or self.business_user, title=self.offer_data['title'], description=self.offer_data['description']
         )
         detail = None
         for detail_data in self.offer_data['details']:

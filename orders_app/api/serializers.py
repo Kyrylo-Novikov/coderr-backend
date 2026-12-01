@@ -1,4 +1,4 @@
-"""Serializers mapping a referenced offer detail to an order instance."""
+"""Serializers creating orders from offer snapshots and updating order status."""
 
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
@@ -7,7 +7,7 @@ from orders_app.models import Order
 
 
 class OrderCreateListSerializer(serializers.ModelSerializer):
-    """Create orders by copying a referenced offer detail snapshot."""
+    """List orders and create them from a referenced offer detail snapshot."""
     offer_detail_id = serializers.IntegerField(write_only=True)
 
     class Meta:
@@ -41,11 +41,11 @@ class OrderCreateListSerializer(serializers.ModelSerializer):
         """Return the offer detail matching the given id."""
         return get_object_or_404(OfferDetail, id=value)
 
-    def create(self, validate_data):
+    def create(self, validated_data):
         """Create an order from the referenced offer detail snapshot."""
-        offer_detail = validate_data.pop('offer_detail_id')
+        offer_detail = validated_data.pop('offer_detail_id')
         return Order.objects.create(
-            **validate_data,
+            **validated_data,
             business_user=offer_detail.offer.user,
             title=offer_detail.title,
             revisions=offer_detail.revisions,
@@ -53,3 +53,38 @@ class OrderCreateListSerializer(serializers.ModelSerializer):
             price=offer_detail.price,
             features=offer_detail.features,
             offer_type=offer_detail.offer_type)
+
+
+class OrderPatchSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Order
+        fields = ["id",
+                  "customer_user",
+                  "business_user",
+                  "title",
+                  "revisions",
+                  "delivery_time_in_days",
+                  "price",
+                  "features",
+                  "offer_type",
+                  "status",
+                  "created_at",
+                  "updated_at"]
+
+        read_only_fields = ["id", "customer_user",
+                            "business_user",
+                            "title",
+                            "revisions",
+                            "delivery_time_in_days",
+                            "price",
+                            "features",
+                            "offer_type",
+                            "created_at",
+                            "updated_at"]
+
+    def validate(self, attrs):
+        if 'status' in attrs:
+            return attrs
+        raise serializers.ValidationError(
+            {'status': 'This field is required'})

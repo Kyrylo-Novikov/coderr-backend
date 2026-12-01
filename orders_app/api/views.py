@@ -1,11 +1,11 @@
-"""Views exposing the order list and creation endpoint."""
+"""Views exposing the order list, creation and status update endpoints."""
 
 from django.db.models import Q
 from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
 from orders_app.models import Order
-from .permissions import IsCustomerOrRead
-from .serializers import OrderCreateListSerializer
+from .permissions import IsCustomerOrRead, IsBusinessOwner
+from .serializers import OrderCreateListSerializer, OrderPatchSerializer
 
 
 class OrdersView(generics.ListCreateAPIView):
@@ -23,3 +23,11 @@ class OrdersView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         """Create the order with the requesting user as customer."""
         serializer.save(customer_user=self.request.user)
+
+
+class OrdersDetailView(generics.UpdateAPIView):
+    queryset = Order.objects.all()
+    serializer_class = OrderPatchSerializer
+    permission_classes = [IsAuthenticated, IsBusinessOwner]
+    lookup_url_kwarg = 'id'
+    http_method_names = ["patch", "head", "options"]

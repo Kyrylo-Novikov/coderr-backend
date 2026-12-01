@@ -1,4 +1,4 @@
-"""Permissions restricting order creation to customer users."""
+"""Permissions for order creation by customers and updates by business owners."""
 
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
@@ -11,3 +11,8 @@ class IsCustomerOrRead(BasePermission):
         if request.method in SAFE_METHODS:
             return True
         return request.user.type == 'customer'
+
+
+class IsBusinessOwner(BasePermission):
+    def has_object_permission(self, request, view, obj):
+        return request.user.id == obj.business_user.id

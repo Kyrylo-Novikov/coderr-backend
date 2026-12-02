@@ -46,7 +46,8 @@ INSTALLED_APPS = [
     'profile_app',
     'offers_app',
     'django_filters',
-    'orders_app'
+    'orders_app',
+    'reviews_app'
 ]
 
 MIDDLEWARE = [

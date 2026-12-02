@@ -14,5 +14,8 @@ class IsCustomerOrRead(BasePermission):
 
 
 class IsBusinessOwner(BasePermission):
+    """Allow object access only to the business user of the order."""
+
     def has_object_permission(self, request, view, obj):
+        """Return True if the requesting user is the order's business user."""
         return request.user.id == obj.business_user.id

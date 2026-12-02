@@ -1,47 +1,22 @@
-"""Tests for the orders list, creation and update endpoints."""
+"""Tests for listing and creating orders."""
 
-from rest_framework.authtoken.models import Token
-from rest_framework.test import APITestCase
-from rest_framework import status
 from django.urls import reverse
-from offers_app.tests.base import BaseTestSetUp
+from rest_framework import status
+from rest_framework.test import APITestCase
+
 from auth_app.models import CustomUser
 from orders_app.models import Order
 
+from .base import OrderTestSetUp
 
-class OrderTest(BaseTestSetUp, APITestCase):
-    """Test listing, creating and updating orders."""
+
+class OrdersTests(OrderTestSetUp, APITestCase):
+    """Test the orders list and the order creation endpoint."""
 
     def setUp(self):
-        """Set up the orders URL, a customer user and a business offer."""
+        """Set the orders list URL used by the GET and POST tests."""
         super().setUp()
-        customer_user_data = {
-            "username": "customerExampleUsername",
-            "email": "customerExample@mail.de",
-            "password": "customerExamplePassword",
-            "type": "customer",
-        }
         self.url = reverse('orders-list')
-        self.customer_user = CustomUser.objects.create_user(
-            **customer_user_data)
-        self.offer, self.detail = self.create_offer(self.business_user)
-        self.customer_user_token = Token.objects.create(
-            user=self.customer_user)
-        self.client.credentials(
-            HTTP_AUTHORIZATION='Token ' + self.customer_user_token.key)
-
-    def create_order(self, customer_user=None, business_user=None):
-        """Create an order from the offer detail snapshot values."""
-        return Order.objects.create(
-            customer_user=customer_user or self.customer_user,
-            business_user=business_user or self.business_user,
-            title=self.detail.title,
-            revisions=self.detail.revisions,
-            delivery_time_in_days=self.detail.delivery_time_in_days,
-            price=self.detail.price,
-            features=self.detail.features,
-            offer_type=self.detail.offer_type,
-        )
 
     def test_get_orders_returns_empty_list_for_customer(self):
         """Return an empty list for a customer without orders (HTTP 200)."""
@@ -168,81 +143,3 @@ class OrderTest(BaseTestSetUp, APITestCase):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         self.assertIn('detail', response.data)
         self.assertEqual(Order.objects.count(), 0)
-
-    # PATCH tests
-
-    def test_patch_order(self):
-        """Update the order status and return the full representation (HTTP 200)."""
-        self.client.credentials(HTTP_AUTHORIZATION='Token ' + self.token.key)
-        payload = {"status": 'completed'}
-        order = self.create_order()
-        url = reverse('orders-detail', kwargs={'id': order.id})
-        response = self.client.patch(url, payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        order.refresh_from_db()
-        self.assertEqual(response.data['status'], payload['status'])
-        self.assertEqual(order.status, 'completed')
-
-        expected_data = {
-            "id": order.id,
-            "customer_user": order.customer_user.id,
-            "business_user": order.business_user.id,
-            "title": order.title,
-            "revisions": order.revisions,
-            "delivery_time_in_days": order.delivery_time_in_days,
-            "price": str(order.price),
-            "features": order.features,
-            "offer_type": order.offer_type,
-            "status": "completed",
-            "created_at": response.data["created_at"],
-            "updated_at": response.data["updated_at"],
-        }
-        self.assertEqual(response.data, expected_data)
-
-    def test_patch_order_unauthenticated(self):
-        """Reject PATCH requests from an unauthenticated user, expecting HTTP 401."""
-        self.client.credentials()
-        payload = {"status": 'completed'}
-        order = self.create_order()
-        url = reverse('orders-detail', kwargs={'id': order.id})
-        response = self.client.patch(url, payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-        order.refresh_from_db()
-        self.assertNotIn('status', response.data)
-        self.assertNotEqual(order.status, 'completed')
-
-    def test_patch_order_rejected_for_non_owner(self):
-        """
-        Reject PATCH requests from a user who is not the business user,
-        expecting HTTP 403.
-        """
-        payload = {"status": 'completed'}
-        order = self.create_order()
-        url = reverse('orders-detail', kwargs={'id': order.id})
-        response = self.client.patch(url, payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-
-    def test_patch_order_not_found(self):
-        """Reject PATCH requests when the order id does not exist, expecting HTTP 404."""
-        payload = {"status": 'completed'}
-        url = reverse('orders-detail', kwargs={'id': 99999})
-        response = self.client.patch(url, payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-        self.assertIn("detail", response.data)
-
-    def test_patch_order_with_wrong_values(self):
-        """
-        Reject PATCH requests with missing or invalid status values (HTTP 400).
-        """
-        self.client.credentials(HTTP_AUTHORIZATION='Token ' + self.token.key)
-        order = self.create_order()
-        url = reverse('orders-detail', kwargs={'id': order.id})
-
-        for test_case in ({"status": "invalid_status"}, {"status": 468461}, {}):
-            with self.subTest(test_case):
-                response = self.client.patch(url, test_case, format='json')
-                self.assertEqual(response.status_code,
-                                 status.HTTP_400_BAD_REQUEST)
-                order.refresh_from_db()
-                self.assertEqual(order.status, "in_progress")
-                self.assertIn("status", response.data)

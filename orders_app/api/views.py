@@ -38,6 +38,7 @@ class OrdersDetailView(generics.UpdateAPIView):
 
 
 class OrderInProgressView(APIView):
+    """Show amount of in progress order for a specific business user"""
     permission_classes = [IsAuthenticated]
 
     def get(self, request, business_user_id):
@@ -45,3 +46,16 @@ class OrderInProgressView(APIView):
         order_count = Order.objects.filter(
             business_user=business_user_id, status='in_progress').count()
         return Response({"order_count": order_count}, status=status.HTTP_200_OK)
+
+
+class OrderCompletedView(APIView):
+    """Show amount of completed order for a specific business user"""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, business_user_id):
+        get_object_or_404(CustomUser, id=business_user_id, type='business')
+        order_count = Order.objects.filter(
+            business_user=business_user_id, status='completed').count()
+        return Response({
+            "completed_order_count": order_count
+        }, status=status.HTTP_200_OK)

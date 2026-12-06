@@ -1,5 +1,7 @@
 from django.urls import path
 
-urlpatterns = [
+from .views import ReviewView
 
+urlpatterns = [
+    path('reviews/', ReviewView.as_view(), name='reviews-list')
 ]

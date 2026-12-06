@@ -33,9 +33,9 @@ class BaseTestSetUp(APITestCase):
         }
         self.business_user = CustomUser.objects.create_user(
             **business_user_data)
-        self.token = Token.objects.create(user=self.business_user)
+        self.business_token = Token.objects.create(user=self.business_user)
         self.client.credentials(
-            HTTP_AUTHORIZATION='Token ' + self.token.key)
+            HTTP_AUTHORIZATION='Token ' + self.business_token.key)
 
     def create_offer(self, user=None):
         """

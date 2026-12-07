@@ -1,3 +1,5 @@
+"""Tests for updating and deleting a single review."""
+
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -28,6 +30,7 @@ class ReviewDetailTests(ReviewSetUp, APITestCase):
         payload = {'rating': 5, 'description': "Das ist ein Update Test"}
         response = self.client.patch(self.url, payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.review.refresh_from_db()
         self.assertEqual(self.review.rating, 5)
         self.assertEqual(self.review.description, "Das ist ein Update Test")
 

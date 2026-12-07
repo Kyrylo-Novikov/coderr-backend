@@ -1,19 +1,19 @@
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import filters, generics, mixins
-from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import IsAuthenticated
+"""Views exposing the review list, creation, update and delete endpoints."""
 
+from rest_framework import generics, views, status, filters, mixins
+
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import ValidationError
+from django_filters.rest_framework import DjangoFilterBackend
+
+from .serializers import ReviewSerializer, ReviewUpdateDeleteSerializer
 from orders_app.api.permissions import IsCustomerOrRead
 from reviews_app.models import Review
-
 from .permissions import IsReviewerOrRead
-from .serializers import ReviewSerializer, ReviewUpdateDeleteSerializer
 
 
 class ReviewView(generics.ListCreateAPIView):
-    """
-    Show and create reviews of a spezific business user
-    """
+    """Lists reviews and lets a customer create one."""
     permission_classes = [IsAuthenticated, IsCustomerOrRead]
     serializer_class = ReviewSerializer
     queryset = Review.objects.all()
@@ -24,7 +24,7 @@ class ReviewView(generics.ListCreateAPIView):
     filterset_fields = ['business_user', 'reviewer']
 
     def perform_create(self, serializer):
-        """Create the review with the requesting user as reviewer."""
+        """Creates the review as the requesting user and rejects duplicates."""
         business_user = serializer.validated_data.get('business_user')
         existing_review = Review.objects.filter(
             reviewer=self.request.user, business_user=business_user).exists()
@@ -36,14 +36,16 @@ class ReviewView(generics.ListCreateAPIView):
 class ReviewDetailView(mixins.UpdateModelMixin,
                        generics.GenericAPIView,
                        mixins.DestroyModelMixin):
-    """Api view for updating and deleting of reviews."""
+    """Updates and deletes a single review."""
     queryset = Review.objects.all()
     lookup_url_kwarg = 'id'
     serializer_class = ReviewUpdateDeleteSerializer
     permission_classes = [IsAuthenticated, IsReviewerOrRead]
 
     def patch(self, request, *args, **kwargs):
+        """Partially updates the review."""
         return self.partial_update(request, *args, **kwargs)
 
     def delete(self, request, *args, **kwargs):
+        """Deletes the review."""
         return super().destroy(request, *args, **kwargs)

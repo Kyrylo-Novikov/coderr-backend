@@ -1,9 +1,13 @@
+"""Review model for ratings customers give business users."""
+
 from django.db import models
 
 from auth_app.models import CustomUser
 
 
 class Review(models.Model):
+    """Stores a customer's rating and description for a business user."""
+
     business_user = models.ForeignKey(
         CustomUser, on_delete=models.CASCADE, related_name='review_received')
     reviewer = models.ForeignKey(
@@ -15,4 +19,5 @@ class Review(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
+        """Returns a readable representation of the review."""
         return f"Review {self.pk} from {self.reviewer} for {self.business_user.username}"

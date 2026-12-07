@@ -1,11 +1,12 @@
-from rest_framework import serializers
+"""Serializers for listing, creating, updating and deleting reviews."""
 
-from auth_app.models import CustomUser
+from rest_framework import serializers
 from reviews_app.models import Review
+from auth_app.models import CustomUser
 
 
 class ReviewSerializer(serializers.ModelSerializer):
-    """Serializes a review for create and list requests"""
+    """Serializes reviews for the list and create endpoints."""
     business_user = serializers.PrimaryKeyRelatedField(
         queryset=CustomUser.objects.all())
     rating = serializers.IntegerField(min_value=1, max_value=5)
@@ -25,10 +26,13 @@ class ReviewSerializer(serializers.ModelSerializer):
 
 
 class ReviewUpdateDeleteSerializer(ReviewSerializer):
-    """Serializes a review for update and delete requests, allow rating and description updates only """
+    """
+    Serializes reviews for updates, exposing rating and description only.
+    """
     business_user = serializers.PrimaryKeyRelatedField(read_only=True)
 
     def validate(self, attrs):
+        """Rejects updates that change neither rating nor description."""
         if 'rating' in attrs or 'description' in attrs:
             return super().validate(attrs)
         raise serializers.ValidationError('review inputs are not valide')

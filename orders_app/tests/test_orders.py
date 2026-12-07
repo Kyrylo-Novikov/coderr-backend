@@ -43,7 +43,8 @@ class OrdersTests(OrderTestSetUp, APITestCase):
 
     def test_get_orders_returns_orders_for_business_user(self):
         """Return only the orders where the user is the business user (HTTP 200)."""
-        self.client.credentials(HTTP_AUTHORIZATION='Token ' + self.token.key)
+        self.client.credentials(
+            HTTP_AUTHORIZATION='Token ' + self.business_token.key)
         own_order = self.create_order(business_user=self.business_user)
         other_business = CustomUser.objects.create_user(
             username="otherBusinessUsername",
@@ -125,7 +126,8 @@ class OrdersTests(OrderTestSetUp, APITestCase):
 
     def test_post_order_rejected_for_business_user(self):
         """Reject POST requests from a business user, expecting HTTP 403."""
-        self.client.credentials(HTTP_AUTHORIZATION='Token ' + self.token.key)
+        self.client.credentials(
+            HTTP_AUTHORIZATION='Token ' + self.business_token.key)
         payload = {
             "offer_detail_id": self.detail.id
         }

@@ -12,7 +12,8 @@ class OrdersDetailTests(OrderTestSetUp, APITestCase):
 
     def test_patch_order(self):
         """Update the order status and return the full representation (HTTP 200)."""
-        self.client.credentials(HTTP_AUTHORIZATION='Token ' + self.token.key)
+        self.client.credentials(
+            HTTP_AUTHORIZATION='Token ' + self.business_token.key)
         payload = {"status": 'completed'}
         order = self.create_order()
         url = reverse('orders-detail', kwargs={'id': order.id})
@@ -73,7 +74,8 @@ class OrdersDetailTests(OrderTestSetUp, APITestCase):
         """
         Reject PATCH requests with missing or invalid status values (HTTP 400).
         """
-        self.client.credentials(HTTP_AUTHORIZATION='Token ' + self.token.key)
+        self.client.credentials(
+            HTTP_AUTHORIZATION='Token ' + self.business_token.key)
         order = self.create_order()
         url = reverse('orders-detail', kwargs={'id': order.id})
 

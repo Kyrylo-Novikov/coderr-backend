@@ -1,10 +1,11 @@
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView, Response
 
 from profile_app.models import Profile
 
 from .permissions import IsProfileOwnerOrReadOnly
-from .serializers import ProfileSerializer, ProfilesTypeSerializer
+from .serializers import ProfileSerializer, ProfilesTypeSerializer, BaseInfoSerializer
 
 
 class ProfileView(generics.RetrieveUpdateAPIView):
@@ -32,3 +33,11 @@ class ProfilesTypeView(generics.ListAPIView):
 
     def get_queryset(self):
         return Profile.objects.filter(user__type=self.user_type)
+
+
+class BaseInfoView(APIView):
+    """Show diffrent informations of the whole app."""
+
+    def get(self, request):
+        serializer = BaseInfoSerializer({})
+        return Response(serializer.data, status=status.HTTP_200_OK)

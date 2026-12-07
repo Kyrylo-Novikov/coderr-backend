@@ -266,3 +266,12 @@ class TypeProfileTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertIn('detail', response.data)
         self.assertNotIn(self.customer.username, str(response.data))
+
+
+class BaseInfoTests(APITestCase):
+    """Tests retrieving base information."""
+
+    def test_get_base_info(self):
+        url = reverse('base-info')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)

@@ -1,6 +1,10 @@
 from rest_framework import serializers
 
+from django.db.models import Avg
 from profile_app.models import Profile
+from offers_app.models import Offer
+from auth_app.models import CustomUser
+from reviews_app.models import Review
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -37,7 +41,7 @@ class ProfileSerializer(serializers.ModelSerializer):
 
 
 class ProfilesTypeSerializer(serializers.ModelSerializer):
-
+    """Serialize the whole profile fields."""
     user = serializers.IntegerField(source='user.id', read_only=True)
     username = serializers.CharField(source='user.username', read_only=True)
     first_name = serializers.CharField(
@@ -51,3 +55,27 @@ class ProfilesTypeSerializer(serializers.ModelSerializer):
         fields = ['user', 'username', 'first_name',
                   'last_name', 'file', 'location',
                   'tel', 'description', 'working_hours', 'type']
+
+
+class BaseInfoSerializer(serializers.Serializer):
+    """Serialize different counts of the whole web app"""
+    review_count = serializers.SerializerMethodField()
+    average_rating = serializers.SerializerMethodField()
+    business_profile_count = serializers.SerializerMethodField()
+    offer_count = serializers.SerializerMethodField()
+
+    def get_review_count(self, obj):
+        """Counts the reviews amount"""
+        return Review.objects.count()
+
+    def get_average_rating(self, obj):
+        """Counts the average rating of the reviews"""
+        return (Review.objects.aggregate(Avg('rating'))['rating__avg'] or None)
+
+    def get_business_profile_count(self, obj):
+        """Counts the business user"""
+        return CustomUser.objects.filter(type='business').count()
+
+    def get_offer_count(self, obj):
+        """Counts the offer amount"""
+        return Offer.objects.count()

@@ -1,11 +1,10 @@
-from rest_framework.test import APITestCase
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.authtoken.models import Token
+from rest_framework.test import APITestCase
 
 from auth_app.models import CustomUser
 from reviews_app.models import Review
-from offers_app.tests.base import BaseTestSetUp
+
 from .base import ReviewSetUp
 
 

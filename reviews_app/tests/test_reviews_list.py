@@ -1,3 +1,5 @@
+"""Tests for listing and creating reviews."""
+
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -12,6 +14,7 @@ class ReviewTest(ReviewSetUp, APITestCase):
     """Tests the reviews list endpoint."""
 
     def setUp(self):
+        """Builds the list URL shared by the tests."""
         self.url = reverse('reviews-list')
         return super().setUp()
 
@@ -29,9 +32,8 @@ class ReviewTest(ReviewSetUp, APITestCase):
         self.assertEqual(response.data['description'], "Alles war toll!")
 
     def test_create_reviews_unauthenticated(self):
-
+        """Rejects creation by an unauthenticated user (HTTP 401)."""
         self.client.credentials()
-        """Reject request when user unauthenticated (HTTP 401)."""
         payloade = {
             "business_user": self.business_user.id,
             "rating": 4,
@@ -42,7 +44,7 @@ class ReviewTest(ReviewSetUp, APITestCase):
         self.assertIn('detail', response.data)
 
     def test_create_reviews_from_business_user(self):
-        """Reject creating request when user not a customer user(HTTP 403)."""
+        """Rejects creation by a business user (HTTP 403)."""
         self.client.credentials(
             HTTP_AUTHORIZATION='Token ' + self.business_token.key)
         url = reverse('reviews-list')
@@ -56,7 +58,7 @@ class ReviewTest(ReviewSetUp, APITestCase):
         self.assertIn('detail', response.data)
 
     def test_create_reviews_bad_request_double_review(self):
-        """Reject the secend creating request (HTTP 400)"""
+        """Rejects a second review for the same business user (HTTP 400)."""
         payloade = {
             "business_user": self.business_user.id,
             "rating": 4,
@@ -67,7 +69,7 @@ class ReviewTest(ReviewSetUp, APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_create_reviews_bad_request_wrong_values(self):
-        """Reject POST requests (HTTP 400)"""
+        """Rejects creation with invalid payloads (HTTP 400)."""
         url = reverse('reviews-list')
         invalid_cases = [("empty_payload", {}, "business_user"),
                          ("missing_business_user", {
@@ -90,22 +92,18 @@ class ReviewTest(ReviewSetUp, APITestCase):
                 self.assertIn(expexted_field, response.data)
 
     def test_get_reviews(self):
-        """
-        Tests retrievieng the reviews (HTTP 200)
-        """
+        """Returns the review list (HTTP 200)."""
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_get_reviews_unauthenticated(self):
-        """
-        Tests retrievieng the reviews (HTTP 200)
-        """
+        """Rejects anonymous access to the review list (HTTP 401)."""
         self.client.credentials()
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_filter_reviews_by_business_user(self):
-        """Filter reviews by business_user id query parameter (HTTP 200)."""
+        """Returns only the reviews of the requested business user (HTTP 200)."""
         matching_review = Review.objects.create(
             business_user=self.business_user, reviewer=self.customer_user, rating=3, description="The right review")
 
@@ -120,7 +118,7 @@ class ReviewTest(ReviewSetUp, APITestCase):
         self.assertEqual(len(response.data), 1)
 
     def test_filter_reviews_by_reviewer(self):
-        """Test filter reviews by customer_user id query parameter(HTTP 200)."""
+        """Returns only the reviews of the requested reviewer (HTTP 200)."""
         Review.objects.create(
             business_user=self.business_user, reviewer=self.customer_user, rating=3, description="The right review")
 
@@ -135,7 +133,7 @@ class ReviewTest(ReviewSetUp, APITestCase):
         self.assertEqual(len(response.data), 1)
 
     def test_get_reviews_ordering(self):
-        """Tests order reviews by -rating (HTTP 200)"""
+        """Orders reviews by the requested field (HTTP 200)."""
         Review.objects.create(
             business_user=self.business_user, reviewer=self.customer_user, rating=3, description="The right review")
 

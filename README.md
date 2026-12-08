@@ -4,6 +4,34 @@ Coderr/ ist eine Marktplatz-Plattform für IT-Dienstleistungen. Business-User st
 
 ---
 
+## Installation
+
+Voraussetzung: Python 3.12+ (passend zu Django 6.1) und eine aktivierte virtuelle Umgebung.
+
+```bash
+git clone https://github.com/Kyrylo-Novikov/coderr-backend.git
+cd coderr-backend
+
+python -m venv venv
+# Windows
+venv\Scripts\activate
+# macOS / Linux
+source venv/bin/activate
+
+pip install -r requirements.txt
+python manage.py makemigrations
+python manage.py migrate
+python manage.py runserver
+```
+
+Danach:
+
+- API: `http://127.0.0.1:8000/api/`
+
+Uploads landen in `media/uploads/` und werden im Debug-Modus über `/media/` ausgeliefert.
+
+---
+
 ## Tech-Stack
 
 | Bereich      | Technologie                                      |
@@ -53,14 +81,14 @@ Alle Routen liegen unter `/api/`. Authentifizierung über den Header `Authorizat
 
 | Methode            | Endpoint                                         | Beschreibung                     | Zugriff               |
 | ------------------ | ------------------------------------------------ | -------------------------------- | --------------------- |
-| POST               | `/api/registration/`                             | Registrieren, liefert Token      | öffentlich            |
-| POST               | `/api/login/`                                    | Login, liefert Token             | öffentlich            |
+| POST               | `/api/registration/`                             | Registrieren, liefert Token      | Jeder                 |
+| POST               | `/api/login/`                                    | Login, liefert Token             | Jeder                 |
 | GET, PATCH         | `/api/profile/{user_id}/`                        | Profil lesen / bearbeiten        | auth / Owner          |
 | GET                | `/api/profiles/business/`                        | Alle Business-Profile            | auth                  |
 | GET                | `/api/profiles/customer/`                        | Alle Customer-Profile            | auth                  |
 | GET                | `/api/base-info/`                                | App-Kennzahlen                   | öffentlich            |
-| GET, POST          | `/api/offers/`                                   | Angebote listen / erstellen      | auth / business       |
-| GET, PATCH, DELETE | `/api/offers/{id}/`                              | Angebot lesen / ändern / löschen | auth / Owner          |
+| GET, POST          | `/api/offers/`                                   | Angebote listen / erstellen      | GET: Jeder / business |
+| GET, PATCH, DELETE | `/api/offers/{id}/`                              | Angebot lesen / ändern / löschen | GET: Jeder / Owner    |
 | GET                | `/api/offerdetails/{id}/`                        | Einzelnes Angebotsdetail         | auth                  |
 | GET, POST          | `/api/orders/`                                   | Eigene Bestellungen / anlegen    | auth / customer       |
 | PATCH              | `/api/orders/{id}/`                              | Status ändern                    | auth / Business-Owner |
@@ -88,41 +116,15 @@ Alle Routen liegen unter `/api/`. Authentifizierung über den Header `Authorizat
 
 ---
 
-## Installation
-
-Voraussetzung: Python 3.12+ (passend zu Django 6.1) und eine aktivierte virtuelle Umgebung.
-
-```bash
-cd coderr-backend
-
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# macOS / Linux
-source venv/bin/activate
-
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
-```
-
-Danach:
-
-- API: `http://127.0.0.1:8000/api/`
-- Admin: `http://127.0.0.1:8000/admin/`
-
-Uploads landen in `media/uploads/` und werden im Debug-Modus über `/media/` ausgeliefert.
-
----
-
 ## Tests
 
 ```bash
-python manage.py test                 # alle Apps
-python manage.py test offers_app      # nur Angebote
-python manage.py test reviews_app     # nur Bewertungen
-python manage.py test orders_app      # nur Bestellungen
+python manage.py test             # alle Apps
+python manage.py test auth_app    # nur Registrierung & Login
+python manage.py test profile_app # nur Profile & Base-Info
+python manage.py test offers_app  # nur Angebote
+python manage.py test reviews_app # nur Bewertungen
+python manage.py test orders_app  # nur Bestellungen
 ```
 
 Getestet werden Statuscodes, Berechtigungen (Rollen und Ownership) und Validierungsfehler.
@@ -160,6 +162,32 @@ Dieses Backend steht unter der MIT-Lizenz (siehe `LICENSE`). Das zugehörige Fro
 # Coderr/ – Backend (English)
 
 Coderr/ is a marketplace platform for IT services. Business users publish offers with three variants (basic, standard, premium); customers search, book and review them. This repository contains the REST API (Django + DRF); the frontend lives in the [`project.Coderr`](https://github.com/Kyrylo-Novikov/project.Coderr) repository.
+
+## Installation
+
+Requirement: Python 3.12+ (matching Django 6.1) and an activated virtual environment.
+
+```bash
+git clone https://github.com/Kyrylo-Novikov/coderr-backend.git
+cd coderr-backend
+
+python -m venv venv
+# Windows
+venv\Scripts\activate
+# macOS / Linux
+source venv/bin/activate
+
+pip install -r requirements.txt
+python manage.py makemigrations
+python manage.py migrate
+python manage.py runserver
+```
+
+Then:
+
+- API: `http://127.0.0.1:8000/api/`
+
+Uploads are stored in `media/uploads/` and served via `/media/` in debug mode.
 
 ## Tech Stack
 
@@ -202,23 +230,23 @@ Every app follows the same layout: `models.py`, `api/views.py`, `api/serializers
 
 All routes live under `/api/`. Authentication uses the header `Authorization: Token <token>`.
 
-| Method             | Endpoint                                         | Description                  | Access                |
-| ------------------ | ------------------------------------------------ | ---------------------------- | --------------------- |
-| POST               | `/api/registration/`                             | Register, returns token      | public                |
-| POST               | `/api/login/`                                    | Log in, returns token        | public                |
-| GET, PATCH         | `/api/profile/{user_id}/`                        | Read / update profile        | auth / owner          |
-| GET                | `/api/profiles/business/`                        | All business profiles        | auth                  |
-| GET                | `/api/profiles/customer/`                        | All customer profiles        | auth                  |
-| GET                | `/api/base-info/`                                | App metrics                  | public                |
-| GET, POST          | `/api/offers/`                                   | List / create offers         | auth / business       |
-| GET, PATCH, DELETE | `/api/offers/{id}/`                              | Read / update / delete offer | auth / owner          |
-| GET                | `/api/offerdetails/{id}/`                        | Single offer detail          | auth                  |
-| GET, POST          | `/api/orders/`                                   | Own orders / create order    | auth / customer       |
-| PATCH              | `/api/orders/{id}/`                              | Update status                | auth / business owner |
-| GET                | `/api/order-count/{business_user_id}/`           | Orders in progress           | auth                  |
-| GET                | `/api/completed-order-count/{business_user_id}/` | Completed orders             | auth                  |
-| GET, POST          | `/api/reviews/`                                  | List / create reviews        | auth / customer       |
-| PATCH, DELETE      | `/api/reviews/{id}/`                             | Update / delete review       | auth / reviewer       |
+| Method             | Endpoint                                         | Description                  | Access                 |
+| ------------------ | ------------------------------------------------ | ---------------------------- | ---------------------- |
+| POST               | `/api/registration/`                             | Register, returns token      | public                 |
+| POST               | `/api/login/`                                    | Log in, returns token        | public                 |
+| GET, PATCH         | `/api/profile/{user_id}/`                        | Read / update profile        | auth / owner           |
+| GET                | `/api/profiles/business/`                        | All business profiles        | auth                   |
+| GET                | `/api/profiles/customer/`                        | All customer profiles        | auth                   |
+| GET                | `/api/base-info/`                                | App metrics                  | public                 |
+| GET, POST          | `/api/offers/`                                   | List / create offers         | public (GET)/ business |
+| GET, PATCH, DELETE | `/api/offers/{id}/`                              | Read / update / delete offer | public (GET)/ owner    |
+| GET                | `/api/offerdetails/{id}/`                        | Single offer detail          | auth                   |
+| GET, POST          | `/api/orders/`                                   | Own orders / create order    | auth / customer        |
+| PATCH              | `/api/orders/{id}/`                              | Update status                | auth / business owner  |
+| GET                | `/api/order-count/{business_user_id}/`           | Orders in progress           | auth                   |
+| GET                | `/api/completed-order-count/{business_user_id}/` | Completed orders             | auth                   |
+| GET, POST          | `/api/reviews/`                                  | List / create reviews        | auth / customer        |
+| PATCH, DELETE      | `/api/reviews/{id}/`                             | Update / delete review       | auth / reviewer        |
 
 **Query params `/api/offers/`:** `creator_id`, `min_price`, `max_delivery_time`, `search` (title, description), `ordering` (`updated_at`, `min_price`), `page`, `page_size`.
 
@@ -235,39 +263,15 @@ All routes live under `/api/`. Authentication uses the header `Authorization: To
 | `Order`       | snapshot of detail fields, `status`                                     | n:1 to customer and business     |
 | `Review`      | `rating` (1–5), `description`                                           | n:1 to business, n:1 to reviewer |
 
-## Installation
-
-Requirement: Python 3.12+ (matching Django 6.1) and an activated virtual environment.
-
-```bash
-cd coderr-backend
-
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# macOS / Linux
-source venv/bin/activate
-
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
-```
-
-Then:
-
-- API: `http://127.0.0.1:8000/api/`
-- Admin: `http://127.0.0.1:8000/admin/`
-
-Uploads are stored in `media/uploads/` and served via `/media/` in debug mode.
-
 ## Tests
 
 ```bash
-python manage.py test                 # all apps
-python manage.py test offers_app      # offers only
-python manage.py test reviews_app     # reviews only
-python manage.py test orders_app      # orders only
+python manage.py test             # all apps
+python manage.py test auth_app    # registration & login only
+python manage.py test profile_app # profiles & base-info only
+python manage.py test offers_app  # offers only
+python manage.py test reviews_app # reviews only
+python manage.py test orders_app  # orders only
 ```
 
 The suite covers status codes, permissions (roles and ownership) and validation errors.

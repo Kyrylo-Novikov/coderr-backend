@@ -47,10 +47,12 @@ INSTALLED_APPS = [
     'offers_app',
     'django_filters',
     'orders_app',
-    'reviews_app'
+    'reviews_app',
+    'corsheaders'
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -147,3 +149,11 @@ REST_FRAMEWORK = {'DEFAULT_AUTHENTICATION_CLASSES': [
 ],
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend']
 }
+
+# CORS (local Live Server only)
+CORS_ALLOWED_ORIGINS = [
+    'http://127.0.0.1:5500',
+    'http://localhost:5500',
+    'http://127.0.0.1:5501',
+    'http://localhost:5501',
+]

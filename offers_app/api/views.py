@@ -1,7 +1,7 @@
 from django.db.models import Min
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, generics
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from offers_app.models import Offer, OfferDetail
 
@@ -20,7 +20,7 @@ class OffersListView(generics.ListCreateAPIView):
     """
     API view for listing all offers and creating a new offer.
     """
-    permission_classes = [IsAuthenticated, IsBusinessUserOrReadOnly]
+    permission_classes = [IsBusinessUserOrReadOnly]
     pagination_class = GetOffersPagination
     filter_backends = [DjangoFilterBackend,
                        filters.SearchFilter, filters.OrderingFilter]
@@ -75,7 +75,7 @@ class OffersDetailView(generics.RetrieveUpdateDestroyAPIView):
         """
         if self.request.method in ['PATCH', 'DELETE']:
             return [IsAuthenticated(), IsOwner()]
-        return [IsAuthenticated()]
+        return [AllowAny()]
 
     def get_serializer_class(self):
         """

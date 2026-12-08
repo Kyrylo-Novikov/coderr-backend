@@ -49,18 +49,6 @@ class OffersDetailTests(BaseTestSetUp, APITestCase):
         self.assertEqual(len(response.data['details']), 3)
         self.assertNotIn('user_details', response.data)
 
-    def test_get_single_offer_unauthenticated(self):
-        """
-        Reject retrieving from an unauthenticated user.
-        """
-        self.client.credentials()
-        response = self.client.get(self.url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-        self.assertIn('detail', response.data)
-        self.assertNotIn('id', response.data)
-        self.assertNotIn('title', response.data)
-        self.assertNotIn('details', response.data)
-
     def test_get_single_offer_not_found(self):
         """
         Reject retrieving of an not exiting offer.

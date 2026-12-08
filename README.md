@@ -1,6 +1,6 @@
 # Coderr/ – Backend
 
-Coderr/ ist eine Marktplatz-Plattform für IT-Dienstleistungen. Business-User stellen Angebote mit drei Varianten (basic, standard, premium) ein, Kunden suchen, buchen und bewerten sie. Dieses Repository enthält die REST-API (Django + DRF); das Frontend liegt in `../project.Coderr/`.
+Coderr/ ist eine Marktplatz-Plattform für IT-Dienstleistungen. Business-User stellen Angebote mit drei Varianten (basic, standard, premium) ein, Kunden suchen, buchen und bewerten sie. Dieses Repository enthält die REST-API (Django + DRF); das Frontend liegt im Repository [`project.Coderr`](https://github.com/Kyrylo-Novikov/project.Coderr).
 
 ---
 
@@ -131,7 +131,7 @@ Getestet werden Statuscodes, Berechtigungen (Rollen und Ownership) und Validieru
 
 ## Frontend-Anbindung
 
-Das Frontend liegt in `../project.Coderr/` und wird über Live Server gestartet. Die Basis-URLs stehen in `project.Coderr/shared/scripts/config.js`:
+Das Frontend liegt im Repository [`project.Coderr`](https://github.com/Kyrylo-Novikov/project.Coderr) und wird über Live Server gestartet. Die Basis-URLs stehen dort in `shared/scripts/config.js`:
 
 ```javascript
 const API_BASE_URL = "http://127.0.0.1:8000/api/";
@@ -159,7 +159,7 @@ Dieses Backend steht unter der MIT-Lizenz (siehe `LICENSE`). Das zugehörige Fro
 
 # Coderr/ – Backend (English)
 
-Coderr/ is a marketplace platform for IT services. Business users publish offers with three variants (basic, standard, premium); customers search, book and review them. This repository contains the REST API (Django + DRF); the frontend lives in `../project.Coderr/`.
+Coderr/ is a marketplace platform for IT services. Business users publish offers with three variants (basic, standard, premium); customers search, book and review them. This repository contains the REST API (Django + DRF); the frontend lives in the [`project.Coderr`](https://github.com/Kyrylo-Novikov/project.Coderr) repository.
 
 ## Tech Stack
 
@@ -274,7 +274,7 @@ The suite covers status codes, permissions (roles and ownership) and validation 
 
 ## Frontend Integration
 
-The frontend lives in `../project.Coderr/` and is started via Live Server. Base URLs are defined in `project.Coderr/shared/scripts/config.js`:
+The frontend lives in the [`project.Coderr`](https://github.com/Kyrylo-Novikov/project.Coderr) repository and is started via Live Server. Base URLs are defined there in `shared/scripts/config.js`:
 
 ```javascript
 const API_BASE_URL = "http://127.0.0.1:8000/api/";

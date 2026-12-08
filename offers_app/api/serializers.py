@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 
 from auth_app.models import CustomUser
@@ -8,6 +10,12 @@ class OfferDetailCreateSerializer(serializers.ModelSerializer):
     """
     Serializes offer details for offer creating and single detail retrieval.
     """
+    price = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        min_value=Decimal('0.00')
+    )
+
     class Meta:
         model = OfferDetail
         fields = ['id',

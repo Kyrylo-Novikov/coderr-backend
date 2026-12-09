@@ -15,6 +15,7 @@ class OfferDetailCreateSerializer(serializers.ModelSerializer):
         decimal_places=2,
         min_value=Decimal('0.00')
     )
+    delivery_time_in_days = serializers.IntegerField(min_value=1)
 
     class Meta:
         model = OfferDetail

@@ -2,6 +2,7 @@ from django.db.models import Min
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.exceptions import ValidationError
 
 from offers_app.models import Offer, OfferDetail
 
@@ -20,13 +21,20 @@ class OffersListView(generics.ListCreateAPIView):
     """
     API view for listing all offers and creating a new offer.
     """
-    permission_classes = [IsBusinessUserOrReadOnly]
     pagination_class = GetOffersPagination
     filter_backends = [DjangoFilterBackend,
                        filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['title', 'description']
     ordering_fields = ['updated_at', 'min_price']
     ordering = ['min_price', '-updated_at']
+
+    def get_permissions(self):
+        """
+        Returns the permissions that matches the request method.
+        """
+        if self.request.method == 'POST':
+            return [IsAuthenticated(), IsBusinessUserOrReadOnly()]
+        return [AllowAny()]
 
     def get_queryset(self):
         """
@@ -39,10 +47,16 @@ class OffersListView(generics.ListCreateAPIView):
         max_delivery_time_param = self.request.query_params.get(
             'max_delivery_time')
         if creator_id_param:
+            if not creator_id_param.isdigit():
+                raise ValidationError(
+                    {'creator_id': "Must be a valid integer"})
             queryset = queryset.filter(user_id=creator_id_param)
         if min_price_param:
             queryset = queryset.filter(min_price__gte=min_price_param)
         if max_delivery_time_param:
+            if not max_delivery_time_param.isdigit():
+                raise ValidationError(
+                    {'max_delivery_time': "Must be a valid integer"})
             queryset = queryset.filter(
                 min_delivery_time__lte=max_delivery_time_param)
         return queryset
@@ -75,7 +89,7 @@ class OffersDetailView(generics.RetrieveUpdateDestroyAPIView):
         """
         if self.request.method in ['PATCH', 'DELETE']:
             return [IsAuthenticated(), IsOwner()]
-        return [AllowAny()]
+        return [IsAuthenticated()]
 
     def get_serializer_class(self):
         """
